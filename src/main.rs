@@ -20,9 +20,11 @@ fn print_help() {
            lyra-launcher apply <id> [--dry-run]   Apply a preset (creates backups)\n\
            lyra-launcher auto-tune [--dry-run]    Auto-tune Sober for this PC (GPU/Hz/cursor/layers)\n\
            lyra-launcher fps-cap <N>              Set GlobalBasicSettings FramerateCap (-1,60,120,144,165,200,240)\n\
+           lyra-launcher reduced-motion <on|off>  Toggle Roblox UI ReducedMotion (reduces LuaApp lag)\n\
            lyra-launcher config set <key> <val>   Update a documented Sober config.json key\n\
            lyra-launcher friends <username>       Fetch Roblox skin & friends JSON\n\
            lyra-launcher clear-shaders            Remove only Sober shader caches\n\
+           lyra-launcher clear-ui-cache           Clear rbx-storage & flag cache (keeps cookies/shaders)\n\
            lyra-launcher undo-overrides           Restore latest Flatpak override backup\n\
            lyra-launcher clear-envs               Unset Lyra-managed env overrides\n\
            lyra-launcher reset-overrides          Reset all Flatpak overrides (backs up first)\n\
@@ -202,6 +204,37 @@ fn run_cli(args: &[String], paths: &Paths) -> i32 {
                 }
             }
         }
+        "reduced-motion" => {
+            let val = match args.get(1).map(String::as_str) {
+                Some("on" | "true" | "1") => true,
+                Some("off" | "false" | "0") => false,
+                _ => {
+                    eprintln!("Usage: lyra-launcher reduced-motion <on|off>");
+                    return 2;
+                }
+            };
+            match core::patch_roblox_xml_bool(&paths.basic_settings, "ReducedMotion", val, paths, &RealRunner) {
+                Ok(bkp) => {
+                    println!("Set ReducedMotion={val} (backup: {})", bkp.display());
+                    0
+                }
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    1
+                }
+            }
+        }
+        "clear-ui-cache" => match core::clear_ui_asset_cache(paths, &RealRunner) {
+            Ok((removed, bytes)) => {
+                let mb = bytes as f64 / (1024.0 * 1024.0);
+                println!("Cleared {removed} UI/asset cache entry(s) ({mb:.1} MB freed); cookies and Vulkan shader cache preserved.");
+                0
+            }
+            Err(e) => {
+                eprintln!("Error: {e}");
+                1
+            }
+        },
         "clear-shaders" => {
             let removed = core::clear_shader_caches(paths);
             println!("Removed {} shader cache file(s):", removed.len());

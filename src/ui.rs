@@ -33,6 +33,7 @@ enum BgEvent {
     Profile(u64, Result<ProfileBundle, String>),
     SkinPreview(u64, Result<(String, String), String>),
     LaunchDone(Result<LaunchResult, String>),
+    CacheCleared(Result<(usize, u64), String>),
 }
 
 struct UiState {
@@ -875,13 +876,16 @@ fn build_window(app: &Application) {
     let safety_card = make_card();
     safety_card.append(&lbl("OVERRIDE ROLLBACK & CACHE", &["lyra-kpi-label"]));
     let safety_row = GBox::new(Orientation::Horizontal, 8);
-    let undo_btn = Button::with_label("Undo Last Override");
+    let undo_btn = Button::with_label("Undo Override");
     undo_btn.add_css_class("lyra-ghost-btn");
-    let clear_env_btn = Button::with_label("Clear Lyra Envs");
+    let clear_env_btn = Button::with_label("Clear Envs");
     clear_env_btn.add_css_class("lyra-ghost-btn");
-    let clear_cache_fixes = Button::with_label("Clear Shader Caches");
+    let clear_cache_fixes = Button::with_label("Clear Shaders");
     clear_cache_fixes.add_css_class("lyra-ghost-btn");
-    let reset_all_btn = Button::with_label("Reset All Overrides");
+    let clear_ui_cache_btn = Button::with_label("Clear UI Cache");
+    clear_ui_cache_btn.add_css_class("lyra-ghost-btn");
+    clear_ui_cache_btn.set_tooltip_text(Some("Clear bloated rbx-storage & flag cache (keeps cookies and Vulkan shaders)."));
+    let reset_all_btn = Button::with_label("Reset Overrides");
     reset_all_btn.add_css_class("lyra-danger-btn");
     {
         let st = Rc::clone(&state);
@@ -937,9 +941,24 @@ fn build_window(app: &Application) {
             }
         });
     }
+    {
+        let st = Rc::clone(&state);
+        let tx = tx.clone();
+        let btn_c = clear_ui_cache_btn.clone();
+        clear_ui_cache_btn.connect_clicked(move |_| {
+            let paths = st.borrow().paths.clone();
+            btn_c.set_sensitive(false);
+            let tx = tx.clone();
+            thread::spawn(move || {
+                let res = core::clear_ui_asset_cache(&paths, &RealRunner);
+                let _ = tx.send(BgEvent::CacheCleared(res));
+            });
+        });
+    }
     safety_row.append(&undo_btn);
     safety_row.append(&clear_env_btn);
     safety_row.append(&clear_cache_fixes);
+    safety_row.append(&clear_ui_cache_btn);
     safety_row.append(&reset_all_btn);
     safety_card.append(&safety_row);
     fixes_box.append(&safety_card);
@@ -962,6 +981,37 @@ fn build_window(app: &Application) {
     fps_row.append(&fps_txt);
     fps_row.append(&fps_dd);
     s_card.append(&fps_row);
+
+    let rm_row = GBox::new(Orientation::Horizontal, 12);
+    let rm_txt = GBox::new(Orientation::Vertical, 1);
+    rm_txt.set_hexpand(true);
+    rm_txt.append(&lbl("Reduced Motion (UI)", &[]));
+    let rm_sub = lbl("Cuts Roblox menu/Home animations to prevent UI lag.", &["lyra-muted"]);
+    rm_txt.append(&rm_sub);
+    let rm_sw = Switch::new();
+    rm_sw.set_valign(Align::Center);
+    rm_row.append(&rm_txt);
+    rm_row.append(&rm_sw);
+    s_card.append(&rm_row);
+
+    {
+        let st = Rc::clone(&state);
+        let sync_flag = Rc::clone(&syncing_settings);
+        let sb = Rc::clone(&show_toast);
+        let tr = Rc::clone(&trigger_refresh);
+        rm_sw.connect_state_set(move |_w, active| {
+            if sync_flag.get() {
+                return glib::Propagation::Proceed;
+            }
+            let paths = st.borrow().paths.clone();
+            match core::patch_roblox_xml_bool(&paths.basic_settings, "ReducedMotion", active, &paths, &RealRunner) {
+                Ok(_) => sb(&format!("ReducedMotion set to {active}."), None, false),
+                Err(e) => sb(&format!("ReducedMotion error: {e}"), None, true),
+            }
+            tr();
+            glib::Propagation::Proceed
+        });
+    }
 
     {
         let st = Rc::clone(&state);
@@ -1009,7 +1059,8 @@ fn build_window(app: &Application) {
         ("use_opengl", "OpenGL ES Fallback", "Workaround for broken Vulkan VRAM allocators / OOM."),
         ("enable_gamemode", "Enable GameMode", "Requires gamemoded installed on the host."),
         ("enable_hidpi", "HiDPI Scaling", "Disable for higher FPS on high-res screens."),
-        ("close_on_leave", "Close on Leave", "Exit Sober when leaving an experience."),
+        ("close_on_leave", "Close on Leave", "Exit Sober when leaving an experience (avoids #798 Home freeze)."),
+        ("enable_mobile_home_screen", "Mobile Home Screen", "Lighter Home UI; skips desktop VideoFrame previews."),
         ("discord_rpc_enabled", "Discord Rich Presence", "Show active game status in Discord."),
         ("allow_gamepad_permission", "Allow Gamepad", "Enable controller / Steam Deck input."),
         ("server_location_indicator_enabled", "Server Location Indicator", "Show connected server region."),
@@ -1602,6 +1653,15 @@ fn build_window(app: &Application) {
                     } else {
                         "Default (-1) caps at 60 FPS; match your monitor Hz."
                     });
+                    rm_sw.set_active(diag.reduced_motion.unwrap_or(false));
+                    rm_sw.set_sensitive(diag.reduced_motion.is_some() && !diag.sober_running);
+                    rm_sub.set_text(if diag.sober_running {
+                        "Close Sober to edit ReducedMotion."
+                    } else if diag.reduced_motion.is_none() {
+                        "Launch Sober once to generate GlobalBasicSettings_13.xml."
+                    } else {
+                        "Cuts Roblox menu/Home animations to prevent UI lag."
+                    });
                     for (k, sw) in switches.borrow().iter() {
                         sw.set_active(diag.config.get(k).and_then(Value::as_bool).unwrap_or(false));
                     }
@@ -1696,6 +1756,21 @@ fn build_window(app: &Application) {
                             }
                         }
                         Err(err) => sb_poll(&format!("Launch error: {err}"), None, true),
+                    }
+                    tr_poll();
+                }
+                BgEvent::CacheCleared(res) => {
+                    clear_ui_cache_btn.set_sensitive(true);
+                    match res {
+                        Ok((removed, bytes)) => {
+                            let mb = bytes as f64 / (1024.0 * 1024.0);
+                            sb_poll(
+                                &format!("Cleared {removed} UI/asset cache item(s) ({mb:.1} MB)."),
+                                None,
+                                false,
+                            );
+                        }
+                        Err(e) => sb_poll(&format!("Cache clear failed: {e}"), None, true),
                     }
                     tr_poll();
                 }

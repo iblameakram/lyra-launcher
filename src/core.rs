@@ -270,6 +270,10 @@ pub struct LogSummary {
     pub teardown_overflow_hits: usize,
     pub unclean_exit_hits: usize,
     pub crash_files_count: usize,
+    #[serde(default)]
+    pub lua_app_video_fail_hits: usize,
+    #[serde(default)]
+    pub render_view_recreates: usize,
     pub last_warnings: Vec<String>,
 }
 
@@ -292,6 +296,10 @@ pub struct Diagnostics {
     pub gpu: GpuInfo,
     pub displays: Vec<DisplayOutput>,
     pub framerate_cap: Option<i64>,
+    #[serde(default)]
+    pub reduced_motion: Option<bool>,
+    #[serde(default)]
+    pub rbx_storage_cache_mb: u64,
     pub config: Map<String, Value>,
     pub config_error: Option<String>,
     pub oom_workaround_stage: i64,
@@ -908,18 +916,32 @@ pub fn is_sober_running(runner: &dyn CmdRunner) -> bool {
     res.code == 0 && res.stdout.lines().any(|l| l.trim() == SOBER_APP_ID)
 }
 
-pub fn read_roblox_xml_int(path: &Path, name: &str) -> Option<i64> {
+fn read_roblox_xml_tag(path: &Path, tag: &str, name: &str) -> Option<String> {
     let text = fs::read_to_string(path).ok()?;
-    let open = format!("<int name=\"{name}\">");
+    let open = format!("<{tag} name=\"{name}\">");
+    let close = format!("</{tag}>");
     let start = text.find(&open)? + open.len();
-    let end = text[start..].find("</int>")? + start;
-    text[start..end].trim().parse::<i64>().ok()
+    let end = text[start..].find(&close)? + start;
+    Some(text[start..end].trim().to_string())
 }
 
-pub fn patch_roblox_xml_int(
+pub fn read_roblox_xml_int(path: &Path, name: &str) -> Option<i64> {
+    read_roblox_xml_tag(path, "int", name)?.parse::<i64>().ok()
+}
+
+pub fn read_roblox_xml_bool(path: &Path, name: &str) -> Option<bool> {
+    match read_roblox_xml_tag(path, "bool", name)?.as_str() {
+        "true" => Some(true),
+        "false" => Some(false),
+        _ => None,
+    }
+}
+
+fn patch_roblox_xml_tag(
     path: &Path,
+    tag: &str,
     name: &str,
-    value: i64,
+    value: &str,
     paths: &Paths,
     runner: &dyn CmdRunner,
 ) -> Result<PathBuf, String> {
@@ -930,19 +952,40 @@ pub fn patch_roblox_xml_int(
         return Err("GlobalBasicSettings_13.xml does not exist yet. Launch Sober once first.".into());
     }
     let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
-    let open = format!("<int name=\"{name}\">");
+    let open = format!("<{tag} name=\"{name}\">");
+    let close = format!("</{tag}>");
     let start = text
         .find(&open)
-        .ok_or_else(|| format!("Tag <int name=\"{name}\"> not found in {}", path.display()))?
+        .ok_or_else(|| format!("Tag <{tag} name=\"{name}\"> not found in {}", path.display()))?
         + open.len();
     let end = text[start..]
-        .find("</int>")
+        .find(&close)
         .ok_or_else(|| format!("Malformed XML closing tag for {name}"))?
         + start;
     let bkp = backup_file(path, &paths.backup_dir, "GlobalBasicSettings_13.xml")?;
     let updated = format!("{}{value}{}", &text[..start], &text[end..]);
     atomic_write(path, &updated)?;
     Ok(bkp.unwrap_or_else(|| path.to_path_buf()))
+}
+
+pub fn patch_roblox_xml_int(
+    path: &Path,
+    name: &str,
+    value: i64,
+    paths: &Paths,
+    runner: &dyn CmdRunner,
+) -> Result<PathBuf, String> {
+    patch_roblox_xml_tag(path, "int", name, &value.to_string(), paths, runner)
+}
+
+pub fn patch_roblox_xml_bool(
+    path: &Path,
+    name: &str,
+    value: bool,
+    paths: &Paths,
+    runner: &dyn CmdRunner,
+) -> Result<PathBuf, String> {
+    patch_roblox_xml_tag(path, "bool", name, if value { "true" } else { "false" }, paths, runner)
 }
 
 struct SingleLogStats {
@@ -959,6 +1002,8 @@ struct SingleLogStats {
     gl_cache: usize,
     sqlite_wal: usize,
     teardown_overflow: usize,
+    lua_app_video_fails: usize,
+    render_view_recreates: usize,
     created_window: bool,
     clean_exit: bool,
     warnings: Vec<String>,
@@ -979,6 +1024,8 @@ fn scan_single_log(text: &str) -> SingleLogStats {
         gl_cache: 0,
         sqlite_wal: 0,
         teardown_overflow: 0,
+        lua_app_video_fails: 0,
+        render_view_recreates: 0,
         created_window: false,
         clean_exit: false,
         warnings: Vec::new(),
@@ -1049,6 +1096,15 @@ fn scan_single_log(text: &str) -> SingleLogStats {
         if line.contains("buffer overflow detected") {
             st.teardown_overflow += 1;
         }
+        if line.contains("Asset (Video)")
+            && line.contains("LuaAppScreenGui")
+            && line.contains("load failed")
+        {
+            st.lua_app_video_fails += 1;
+        }
+        if line.contains("RenderView destroyed[") {
+            st.render_view_recreates += 1;
+        }
         if line.contains("clean_exit_success") {
             st.clean_exit = true;
         }
@@ -1098,6 +1154,8 @@ pub fn scan_sober_logs(logs_dir: &Path, crashes_dir: &Path) -> LogSummary {
         s.gl_cache_corrupt_hits += st.gl_cache;
         s.sqlite_wal_recovery_hits += st.sqlite_wal;
         s.teardown_overflow_hits += st.teardown_overflow;
+        s.lua_app_video_fail_hits += st.lua_app_video_fails;
+        s.render_view_recreates += st.render_view_recreates;
         if st.created_window && !st.clean_exit {
             s.unclean_exit_hits += 1;
         }
@@ -1142,6 +1200,8 @@ fn build_findings(
     gpu: &GpuInfo,
     displays: &[DisplayOutput],
     framerate_cap: Option<i64>,
+    reduced_motion: Option<bool>,
+    rbx_storage_cache_mb: u64,
     cfg: &Map<String, Value>,
     config_error: &Option<String>,
     oom_stage: i64,
@@ -1405,6 +1465,41 @@ fn build_findings(
             Some("isolate-vk-layers"),
         );
     }
+    if logs.lua_app_video_fail_hits >= 5 || rbx_storage_cache_mb >= 1024 {
+        let mut reasons = Vec::new();
+        if logs.lua_app_video_fail_hits >= 5 {
+            reasons.push(format!("{} failed LuaApp video previews", logs.lua_app_video_fail_hits));
+        }
+        if rbx_storage_cache_mb >= 1024 {
+            reasons.push(format!("{rbx_storage_cache_mb} MB rbx-storage cache"));
+        }
+        let motion_hint = if reduced_motion == Some(false) {
+            " Enable Reduced Motion and clear UI cache in Fixes/Settings."
+        } else {
+            " Clear UI cache in Fixes or try Mobile Home Screen in Settings."
+        };
+        add(
+            "warn",
+            "lua_app_ui_lag",
+            "Roblox Home UI (LuaApp) stalls or bloat detected",
+            format!("{}.{motion_hint}", reasons.join(" and ")),
+            None,
+        );
+    }
+    if logs.render_view_recreates >= 2
+        && cfg.get("close_on_leave").and_then(Value::as_bool) != Some(true)
+    {
+        add(
+            "info",
+            "lua_app_renderview_recreate",
+            "RenderView teardowns observed with close_on_leave=false",
+            format!(
+                "Saw {} RenderView destroyed event(s) (normal when switching between games and Home; upstream #798 reports Home can sometimes freeze after leaving a game). If it freezes, try Close on Leave or Mobile Home Screen.",
+                logs.render_view_recreates
+            ),
+            None,
+        );
+    }
     if logs.teardown_overflow_hits > 0 {
         add(
             "info",
@@ -1654,6 +1749,8 @@ pub fn diagnose(paths: &Paths, runner: &dyn CmdRunner) -> Diagnostics {
     let displays = detect_display_topology(runner);
     let sober_running = is_sober_running(runner);
     let framerate_cap = read_roblox_xml_int(&paths.basic_settings, "FramerateCap");
+    let reduced_motion = read_roblox_xml_bool(&paths.basic_settings, "ReducedMotion");
+    let rbx_storage_cache_mb = dir_size_bytes(&paths.cache_dir.join("rbx-storage")) / (1024 * 1024);
     let logs = scan_sober_logs(&paths.logs_dir, &paths.crashes_dir);
     let findings = build_findings(
         &os,
@@ -1662,6 +1759,8 @@ pub fn diagnose(paths: &Paths, runner: &dyn CmdRunner) -> Diagnostics {
         &gpu,
         &displays,
         framerate_cap,
+        reduced_motion,
+        rbx_storage_cache_mb,
         &config,
         &config_error,
         oom_workaround_stage,
@@ -1677,6 +1776,8 @@ pub fn diagnose(paths: &Paths, runner: &dyn CmdRunner) -> Diagnostics {
         gpu,
         displays,
         framerate_cap,
+        reduced_motion,
+        rbx_storage_cache_mb,
         config,
         config_error,
         oom_workaround_stage,
@@ -2130,6 +2231,128 @@ pub fn clear_shader_caches(paths: &Paths) -> Vec<PathBuf> {
     removed
 }
 
+pub fn dir_size_bytes(path: &Path) -> u64 {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return 0;
+    };
+    if meta.file_type().is_symlink() {
+        return 0;
+    }
+    if meta.is_file() {
+        return meta.len();
+    }
+    let Ok(entries) = fs::read_dir(path) else {
+        return 0;
+    };
+    entries
+        .filter_map(Result::ok)
+        .map(|e| dir_size_bytes(&e.path()))
+        .sum()
+}
+
+fn validate_non_symlink_dir(dir: &Path) -> Result<bool, String> {
+    match fs::symlink_metadata(dir) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(format!("Cannot inspect {}: {e}", dir.display())),
+        Ok(meta) if meta.file_type().is_symlink() => {
+            Err(format!("Refusing to traverse symlinked directory: {}", dir.display()))
+        }
+        Ok(meta) if !meta.is_dir() => {
+            Err(format!("Expected directory, found non-directory: {}", dir.display()))
+        }
+        Ok(_) => Ok(true),
+    }
+}
+
+pub fn clear_ui_asset_cache(paths: &Paths, runner: &dyn CmdRunner) -> Result<(usize, u64), String> {
+    if is_sober_running(runner) {
+        return Err("Close Sober before clearing Roblox UI/asset cache.".into());
+    }
+    let mut groups: Vec<(&Path, &[&str])> = vec![(&paths.cache_dir, &["rbx-storage", "cache"])];
+    if let Some(app_data) = paths.basic_settings.parent() {
+        groups.push((app_data, &["rbx-storage.db", "rbx-storage.db-wal", "rbx-storage.db-shm"]));
+    }
+
+    let mut removed = 0usize;
+    let mut freed = 0u64;
+    let mut errors = Vec::new();
+    for (dir, names) in groups {
+        if let Some(parent) = dir.parent() {
+            match validate_non_symlink_dir(parent) {
+                Ok(_) => {}
+                Err(e) => {
+                    errors.push(e);
+                    continue;
+                }
+            }
+        }
+        let dir_exists = match validate_non_symlink_dir(dir) {
+            Ok(exists) => exists,
+            Err(e) => {
+                errors.push(e);
+                continue;
+            }
+        };
+        if !dir_exists {
+            continue;
+        }
+        let canon_dir = match fs::canonicalize(dir) {
+            Ok(c) => c,
+            Err(e) => {
+                errors.push(format!("Cannot resolve {}: {e}", dir.display()));
+                continue;
+            }
+        };
+        for name in names {
+            let target = dir.join(name);
+            let meta = match fs::symlink_metadata(&target) {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+                Err(e) => {
+                    errors.push(format!("{}: {e}", target.display()));
+                    continue;
+                }
+                Ok(m) => m,
+            };
+            if meta.file_type().is_symlink() {
+                errors.push(format!("Refusing to remove symlink: {}", target.display()));
+                continue;
+            }
+            match fs::canonicalize(&target) {
+                Ok(canon_target) if canon_target.starts_with(&canon_dir) => {}
+                Ok(_) => {
+                    errors.push(format!("Refusing to remove path outside {}: {}", dir.display(), target.display()));
+                    continue;
+                }
+                Err(e) => {
+                    errors.push(format!("{}: {e}", target.display()));
+                    continue;
+                }
+            }
+            let bytes = dir_size_bytes(&target);
+            let res = if meta.is_dir() {
+                fs::remove_dir_all(&target)
+            } else {
+                fs::remove_file(&target)
+            };
+            match res {
+                Ok(()) => {
+                    removed += 1;
+                    freed += bytes;
+                }
+                Err(e) => errors.push(format!("{}: {e}", target.display())),
+            }
+        }
+    }
+    if !errors.is_empty() {
+        return Err(format!(
+            "Cleared {removed} item(s) ({:.1} MB), but failed on: {}",
+            freed as f64 / (1024.0 * 1024.0),
+            errors.join("; ")
+        ));
+    }
+    Ok((removed, freed))
+}
+
 pub fn install_desktop_branding(paths: &Paths, exe_path: &Path) -> Result<PathBuf, String> {
     atomic_write(&paths.icon_file, LYRA_ICON_SVG)?;
     let exec_str = exe_path.display().to_string();
@@ -2401,12 +2624,16 @@ pub fn build_diagnostics_report(diag: &Diagnostics) -> String {
             diag.flatpak.mesa_runtime_version.as_deref().unwrap_or("n/a")
         ),
         format!(
-            "- GameMode installed: {} | FramerateCap: {}",
+            "- GameMode installed: {} | FramerateCap: {} | ReducedMotion: {}",
             diag.tools.gamemoded,
             diag.framerate_cap
                 .map(|v| if v == -1 { "default (-1)".into() } else { format!("{v} FPS") })
-                .unwrap_or_else(|| "n/a".into())
+                .unwrap_or_else(|| "n/a".into()),
+            diag.reduced_motion
+                .map(|b| if b { "true" } else { "false" })
+                .unwrap_or("n/a")
         ),
+        format!("- Asset cache (rbx-storage): {} MB", diag.rbx_storage_cache_mb),
         String::new(),
         "## Displays & GPU Topology".into(),
     ];
@@ -2498,6 +2725,10 @@ pub fn build_diagnostics_report(diag: &Diagnostics) -> String {
             diag.logs.teardown_overflow_hits,
             diag.logs.unclean_exit_hits,
             diag.logs.crash_files_count
+        ),
+        format!(
+            "- LuaApp video fails: {} | RenderView destroys: {}",
+            diag.logs.lua_app_video_fail_hits, diag.logs.render_view_recreates
         ),
         String::new(),
         "## Flatpak User Overrides".into(),
@@ -2771,6 +3002,81 @@ mod tests {
         assert!(cleaned.contains("discord-ipc-0"));
         assert!(cleaned.contains("unset-environment=OTHER;"));
         assert!(!cleaned.contains("MESA_VK_DEVICE_SELECT"));
+        let _ = fs::remove_dir_all(p.config.parent().unwrap());
+    }
+
+    #[test]
+    fn ui_lag_xml_bool_cache_and_log_metrics() {
+        let p = temp_paths("ui_lag");
+        let app_data = p.basic_settings.parent().unwrap();
+        fs::create_dir_all(app_data).unwrap();
+        fs::create_dir_all(p.cache_dir.join("rbx-storage/00")).unwrap();
+        fs::create_dir_all(p.cache_dir.join("cache")).unwrap();
+        fs::create_dir_all(&p.logs_dir).unwrap();
+        fs::create_dir_all(&p.crashes_dir).unwrap();
+
+        fs::write(
+            &p.basic_settings,
+            "<roblox><Properties><bool name=\"ReducedMotion\">false</bool></Properties></roblox>\n",
+        )
+        .unwrap();
+        fs::write(app_data.join("cookies"), b"KEEP_ME").unwrap();
+        fs::write(app_data.join("rbx-storage.db"), vec![0u8; 4096]).unwrap();
+        fs::write(app_data.join("rbx-storage.db-wal"), vec![0u8; 1024]).unwrap();
+        fs::write(p.cache_dir.join("shadercachevk.bin"), b"WARM_VK").unwrap();
+        fs::write(p.cache_dir.join("rbx-storage/00/blob"), vec![1u8; 2048]).unwrap();
+        fs::write(p.cache_dir.join("cache/flag_cache.dat"), vec![2u8; 512]).unwrap();
+
+        struct RunningRunner;
+        impl CmdRunner for RunningRunner {
+            fn run(&self, _cmd: &[String], _u: &[String]) -> CmdResult {
+                CmdResult { code: 0, stdout: format!("{SOBER_APP_ID}\n"), stderr: String::new() }
+            }
+        }
+        assert_eq!(read_roblox_xml_bool(&p.basic_settings, "ReducedMotion"), Some(false));
+        assert!(patch_roblox_xml_bool(&p.basic_settings, "ReducedMotion", true, &p, &RunningRunner).is_err());
+        assert!(clear_ui_asset_cache(&p, &RunningRunner).is_err());
+
+        patch_roblox_xml_bool(&p.basic_settings, "ReducedMotion", true, &p, &FakeRunner).unwrap();
+        assert_eq!(read_roblox_xml_bool(&p.basic_settings, "ReducedMotion"), Some(true));
+
+        let (removed, freed) = clear_ui_asset_cache(&p, &FakeRunner).unwrap();
+        assert_eq!(removed, 4);
+        assert_eq!(freed, 4096 + 1024 + 2048 + 512);
+        assert!(app_data.join("cookies").exists());
+        assert!(p.basic_settings.exists());
+        assert!(p.cache_dir.join("shadercachevk.bin").exists());
+        assert!(!p.cache_dir.join("rbx-storage").exists());
+        assert!(!app_data.join("rbx-storage.db").exists());
+
+        let log = "Asset (Video) \"\" load failed in CoreGui.LuaAppScreenGui.GameTile0.VideoFrame.Video: Request failed\n".repeat(6)
+            + "Error: Failed to load video : unrelated place script\n"
+            + "RenderView destroyed[1] appExiting:false\nRenderView destroyed[2] appExiting:false\n";
+        fs::write(p.logs_dir.join("2026-12-25_22-28-52.log"), log).unwrap();
+        let ls = scan_sober_logs(&p.logs_dir, &p.crashes_dir);
+        assert_eq!(ls.lua_app_video_fail_hits, 6);
+        assert_eq!(ls.render_view_recreates, 2);
+
+        let diag = diagnose(&p, &FakeRunner);
+        assert!(diag.findings.iter().any(|f| f.code == "lua_app_ui_lag"));
+        assert!(diag.findings.iter().any(|f| f.code == "lua_app_renderview_recreate"));
+
+        // Verify symlinked cache_dir is refused without deleting target contents
+        #[cfg(unix)]
+        {
+            let sym = temp_paths("ui_lag_sym");
+            let outside = sym.lyra_data_dir.join("outside_keep");
+            fs::create_dir_all(outside.join("rbx-storage")).unwrap();
+            fs::write(outside.join("rbx-storage/blob"), b"KEEP").unwrap();
+            if let Some(parent) = sym.cache_dir.parent() {
+                fs::create_dir_all(parent).unwrap();
+            }
+            std::os::unix::fs::symlink(&outside, &sym.cache_dir).unwrap();
+            let err = clear_ui_asset_cache(&sym, &FakeRunner).unwrap_err();
+            assert!(err.contains("symlink"));
+            assert!(outside.join("rbx-storage/blob").exists());
+            let _ = fs::remove_dir_all(sym.config.parent().unwrap());
+        }
         let _ = fs::remove_dir_all(p.config.parent().unwrap());
     }
 }
