@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="surface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141821"/>
+      <stop offset="52%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#07090d"/>
+    </linearGradient>
+    <radialGradient id="vegaGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Matte obsidian squircle -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#surface)"/>
+  <rect x="12.75" y="12.75" width="230.5" height="230.5" rx="53.25" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.11"/>
+
+  <!-- Subtle Vega ambient point -->
+  <circle cx="131" cy="70" r="40" fill="url(#vegaGlow)"/>
+
+  <!-- Precision geometric Lyra constellation (optically centered) -->
+  <path d="M81 92 L131 70 L113 122 L175 136 L155 194 L97 176 L113 122"
+        fill="none"
+        stroke="#f4f6fa"
+        stroke-width="6.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-opacity="0.68"/>
+
+  <!-- Constellation star nodes -->
+  <circle cx="81" cy="92" r="7.5" fill="#f4f6fa"/>
+  <circle cx="113" cy="122" r="8.2" fill="#f4f6fa"/>
+  <circle cx="175" cy="136" r="8.8" fill="#f4f6fa"/>
+  <circle cx="155" cy="194" r="8.2" fill="#f4f6fa"/>
+  <circle cx="97" cy="176" r="7.5" fill="#f4f6fa"/>
+
+  <!-- Vega geometric 4-point star with single crisp cobalt dot -->
+  <path d="M131 46 Q133.8 67.2 155 70 Q133.8 72.8 131 94 Q128.2 72.8 107 70 Q128.2 67.2 131 46 Z"
+        fill="#f4f6fa"/>
+  <circle cx="131" cy="70" r="6.0" fill="#3b82f6"/>
+</svg>

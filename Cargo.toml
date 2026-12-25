@@ -1,0 +1,11 @@
+[package]
+name = "lyra-launcher"
+version = "0.1.0"
+edition = "2024"
+description = "Cosmic gaming launcher, diagnostics, and Vulkan/CachyOS optimizer for Sober"
+
+[dependencies]
+gtk4 = "0.11.5"
+libadwaita = "0.9.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
