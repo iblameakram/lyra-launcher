@@ -90,8 +90,16 @@ impl Paths {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct LyraPrefs {
     pub roblox_username: String,
+    #[serde(default)]
     pub skip_intro: bool,
+    #[serde(default)]
     pub last_preset: Option<String>,
+    #[serde(default)]
+    pub last_tab: Option<String>,
+    #[serde(default)]
+    pub last_display_name: Option<String>,
+    #[serde(default)]
+    pub last_avatar_path: Option<String>,
 }
 
 impl LyraPrefs {

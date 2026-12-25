@@ -1,561 +1,546 @@
-/* Lyra Launcher — Obsidian Pro Theme (GTK4 CSS) */
-
 window,
+window.background,
 .lyra-root {
-    background-color: #0a0b0e;
-    background-image: linear-gradient(180deg, #101218 0%, #0a0b0e 26%, #0a0b0e 100%);
-    color: #e6eaf2;
+    background-image:
+        radial-gradient(ellipse at 72% -10%, rgba(37, 99, 235, 0.14), transparent 46%),
+        radial-gradient(ellipse at 12% 110%, rgba(79, 70, 229, 0.10), transparent 44%),
+        linear-gradient(180deg, #080A0F 0%, #090C12 100%);
+    background-color: #080A0F;
+    color: #F1F5F9;
+}
+
+window headerbar.lyra-header,
+window headerbar.titlebar.lyra-header,
+headerbar.lyra-header,
+.lyra-header {
+    background: #090C12;
+    background-image: none;
+    background-color: #090C12;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+    min-height: 40px;
+    padding: 0 12px;
+    color: #94A3B8;
+}
+
+.lyra-header-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    color: #64748B;
 }
 
 .lyra-sidebar {
-    background-color: #0c0e12;
-    background-image: none;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    padding: 20px 14px;
+    background-image: linear-gradient(180deg, #0B0E15 0%, #090B10 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.065);
+    padding: 16px 12px 14px 12px;
 }
 
 .lyra-brand {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
-    letter-spacing: 3.4px;
-    color: #f4f6fa;
+    letter-spacing: 2.8px;
+    color: #F8FAFC;
 }
 
 .lyra-brand-sub {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 500;
-    color: #747d91;
+    color: #64748B;
     letter-spacing: 0.3px;
 }
 
-.lyra-nav-btn {
-    background-color: transparent;
+.lyra-nav-section {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    color: #475569;
+    margin-top: 10px;
+    margin-bottom: 2px;
+    margin-left: 10px;
+}
+
+button.lyra-nav-btn {
     background-image: none;
+    background-color: transparent;
     border: 1px solid transparent;
     border-radius: 10px;
     padding: 9px 12px;
-    color: #8b93a7;
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+button.lyra-nav-btn:hover {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #E2E8F0;
+}
+
+button.lyra-nav-btn.active {
+    background-image: linear-gradient(90deg, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.06) 100%);
+    background-color: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.30);
+    border-left: 2.5px solid #3B82F6;
+    color: #FFFFFF;
+}
+
+.lyra-card {
+    background-image: linear-gradient(180deg, rgba(22, 27, 38, 0.90) 0%, rgba(16, 20, 29, 0.94) 100%);
+    background-color: #11151E;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 14px;
+    padding: 15px 16px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.lyra-card-tight {
+    background-image: none;
+    background-color: #151A24;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 11px;
+    padding: 10px 12px;
+    box-shadow: none;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.lyra-card-tight:hover {
+    background-color: #1B2130;
+    border-color: rgba(96, 165, 250, 0.28);
+}
+
+.lyra-hero {
+    background-image:
+        radial-gradient(ellipse at 92% 18%, rgba(59, 130, 246, 0.28), transparent 52%),
+        radial-gradient(ellipse at 14% 110%, rgba(79, 70, 229, 0.20), transparent 50%),
+        linear-gradient(135deg, #131B2E 0%, #0F1422 52%, #0D111C 100%);
+    background-color: #101626;
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    border-top: 1px solid rgba(147, 197, 253, 0.34);
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.lyra-hero-title {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #FFFFFF;
+}
+
+.lyra-hero-sub {
+    font-size: 12.5px;
+    color: #94A3B8;
+}
+
+button.lyra-play-btn {
+    background-image: linear-gradient(180deg, #FFFFFF 0%, #E8EDF5 100%);
+    background-color: #FFFFFF;
+    color: #090B10;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.90);
+    padding: 10px 24px;
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.28);
+    transition: all 140ms ease;
+}
+
+button.lyra-play-btn:hover {
+    background-image: linear-gradient(180deg, #FFFFFF 0%, #F4F7FC 100%);
+    background-color: #FFFFFF;
+    color: #05070B;
+    box-shadow: 0 8px 26px rgba(96, 165, 250, 0.44);
+}
+
+button.lyra-play-btn,
+button.lyra-play-btn:hover {
+    color: #090B10;
+}
+
+button.lyra-play-btn label,
+button.lyra-play-btn:hover label,
+button.lyra-play-btn:active label {
+    color: #090B10;
+    font-weight: 800;
+}
+
+button.lyra-play-btn:disabled label {
+    color: rgba(241, 245, 249, 0.55);
+}
+
+button.lyra-autotune-btn label {
+    color: #DBEAFE;
+    font-weight: 700;
+}
+
+button.lyra-autotune-btn:hover label {
+    color: #FFFFFF;
+}
+
+button.lyra-stop-btn label {
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+button.lyra-nav-btn.active label {
+    color: #FFFFFF;
+}
+
+button.lyra-danger-btn label {
+    color: #FCA5A5;
+}
+
+button.lyra-ghost-btn label {
+    color: #CBD5E1;
+}
+
+button.lyra-ghost-btn:hover label {
+    color: #FFFFFF;
+}
+
+button.lyra-play-btn:active {
+    background-image: none;
+    background-color: #DCE3EE;
+}
+
+button.lyra-play-btn:disabled {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(241, 245, 249, 0.55);
+    box-shadow: none;
+}
+
+button.lyra-autotune-btn {
+    background-image: none;
+    background-color: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    border-radius: 11px;
+    color: #DBEAFE;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 16px;
+    box-shadow: none;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+button.lyra-autotune-btn:hover {
+    background-image: none;
+    background-color: rgba(59, 130, 246, 0.28);
+    border-color: rgba(147, 197, 253, 0.62);
+    color: #FFFFFF;
+}
+
+button.lyra-stop-btn {
+    background-image: none;
+    background-color: #DC2626;
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    border-radius: 11px;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 16px;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+}
+
+button.lyra-stop-btn:hover {
+    background-image: none;
+    background-color: #EF4444;
+}
+
+button.lyra-ghost-btn {
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9px;
+    color: #CBD5E1;
+    padding: 6px 12px;
+    font-size: 12px;
     font-weight: 600;
     box-shadow: none;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.lyra-nav-btn:hover {
-    background-color: #1a1e28;
-    border-color: rgba(255, 255, 255, 0.05);
-    color: #e6eaf2;
-}
-
-.lyra-nav-btn:active {
-    background-color: #202532;
-    border-color: rgba(255, 255, 255, 0.08);
-}
-
-.lyra-nav-btn.active {
-    background-color: #1f2430;
+button.lyra-ghost-btn:hover {
     background-image: none;
-    border-color: rgba(255, 255, 255, 0.10);
-    color: #f4f6fa;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.20);
+    color: #FFFFFF;
 }
 
-.lyra-card {
-    background-color: #12151b;
+button.lyra-ghost-btn:disabled {
+    opacity: 0.40;
+}
+
+button.lyra-icon-btn {
     background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 14px;
-    padding: 18px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-}
-
-.lyra-card-tight {
-    background-color: #161922;
-    background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.055);
-    border-radius: 12px;
-    padding: 11px 14px;
-    box-shadow: none;
-    transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.lyra-card-tight:hover {
-    background-color: #1c202b;
-    border-color: rgba(255, 255, 255, 0.12);
-}
-
-.lyra-hero {
-    background-color: #13161e;
-    background-image: radial-gradient(circle at 92% 0%, rgba(255, 255, 255, 0.05), transparent 52%);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 16px;
-    padding: 24px 26px;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.05),
-        0 1px 2px rgba(0, 0, 0, 0.48),
-        0 10px 28px rgba(0, 0, 0, 0.28);
-}
-
-.lyra-hero-title {
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #f4f6fa;
-}
-
-.lyra-hero-sub {
-    font-size: 13px;
-    color: #949cb0;
-}
-
-.lyra-play-btn {
-    background-color: #f4f6fa;
-    background-image: none;
-    color: #0a0b0e;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    border-radius: 12px;
-    border: 1px solid #f4f6fa;
-    padding: 12px 26px;
-    box-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.45),
-        0 6px 18px rgba(0, 0, 0, 0.28);
-    transition: background-color 130ms ease, border-color 130ms ease, box-shadow 140ms ease, opacity 140ms ease;
-}
-
-.lyra-play-btn:hover {
-    background-color: #ffffff;
-    border-color: #ffffff;
-    box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.50),
-        0 8px 22px rgba(0, 0, 0, 0.34);
-}
-
-.lyra-play-btn:active {
-    background-color: #dce1ea;
-    border-color: #dce1ea;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
-}
-
-.lyra-play-btn:disabled {
-    opacity: 0.45;
-    box-shadow: none;
-}
-
-.lyra-autotune-btn {
-    background-color: #1f2430;
-    background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 10px;
-    color: #e6eaf2;
-    padding: 10px 16px;
-    font-weight: 600;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
-}
-
-.lyra-autotune-btn:hover {
-    background-color: #282e3d;
-    border-color: rgba(255, 255, 255, 0.24);
-    color: #f4f6fa;
-}
-
-.lyra-autotune-btn:active {
-    background-color: #191d27;
-    border-color: rgba(255, 255, 255, 0.14);
-}
-
-.lyra-stop-btn {
-    background-color: #dc2626;
-    background-image: none;
+    background-color: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 10px;
-    color: #ffffff;
-    padding: 10px 16px;
-    font-weight: 700;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.40);
-    transition: background-color 130ms ease, border-color 130ms ease;
+    padding: 9px 10px;
+    box-shadow: none;
 }
 
-.lyra-stop-btn:hover {
-    background-color: #ef4444;
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-}
-
-.lyra-stop-btn:active {
-    background-color: #b91c1c;
-}
-
-.lyra-ghost-btn {
-    background-color: rgba(255, 255, 255, 0.04);
+button.lyra-icon-btn:hover {
     background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 10px;
-    color: #cbd2e0;
-    padding: 8px 13px;
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+button.lyra-danger-btn {
+    background-image: none;
+    background-color: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.36);
+    border-radius: 9px;
+    color: #FCA5A5;
+    padding: 6px 12px;
+    font-size: 12px;
     font-weight: 600;
     box-shadow: none;
-    transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
 }
 
-.lyra-ghost-btn:hover {
-    background-color: rgba(255, 255, 255, 0.09);
-    border-color: rgba(255, 255, 255, 0.18);
-    color: #f4f6fa;
-}
-
-.lyra-ghost-btn:active {
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
-.lyra-ghost-btn:disabled {
-    opacity: 0.42;
-}
-
-.lyra-danger-btn {
-    background-color: rgba(239, 68, 68, 0.10);
+button.lyra-danger-btn:hover {
     background-image: none;
-    border: 1px solid rgba(239, 68, 68, 0.32);
-    border-radius: 10px;
-    color: #fca5a5;
-    padding: 8px 13px;
-    font-weight: 600;
-    box-shadow: none;
-    transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
-}
-
-.lyra-danger-btn:hover {
-    background-color: rgba(239, 68, 68, 0.20);
-    border-color: rgba(239, 68, 68, 0.50);
-    color: #fee2e2;
-}
-
-.lyra-danger-btn:active {
-    background-color: rgba(185, 28, 28, 0.28);
+    background-color: rgba(239, 68, 68, 0.24);
+    border-color: rgba(248, 113, 113, 0.56);
+    color: #FEE2E2;
 }
 
 .lyra-section-title {
     font-size: 15px;
     font-weight: 700;
-    letter-spacing: -0.1px;
-    color: #f4f6fa;
+    color: #F8FAFC;
 }
 
 .lyra-kpi-card {
-    background-color: #12151b;
-    background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    transition: border-color 140ms ease;
-}
-
-.lyra-kpi-card:hover {
-    border-color: rgba(255, 255, 255, 0.13);
+    padding: 13px 14px;
+    border-radius: 13px;
 }
 
 .lyra-kpi-accent {
-    border-top: 2px solid #3b82f6;
-}
-
-.lyra-kpi-card.lyra-kpi-accent:hover {
-    border-top-color: #3b82f6;
+    border-top: 2px solid #3B82F6;
 }
 
 .lyra-kpi-label {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.9px;
-    color: #747d91;
+    color: #64748B;
 }
 
 .lyra-kpi-value {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 19px;
+    font-weight: 800;
     letter-spacing: -0.3px;
-    color: #f4f6fa;
-}
-
-.lyra-chip-bar {
-    background-color: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 10px;
-    padding: 4px 6px;
-    box-shadow: none;
+    color: #F8FAFC;
 }
 
 .lyra-muted {
-    font-size: 12px;
-    color: #8b93a7;
+    font-size: 11.5px;
+    color: #8290A6;
+}
+
+.lyra-chip-bar {
+    margin-bottom: 2px;
 }
 
 .lyra-pill {
     border-radius: 999px;
-    padding: 3px 9px;
-    font-size: 11px;
-    font-weight: 600;
+    padding: 2px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
     letter-spacing: 0.2px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.10);
-    color: #b6becf;
-    box-shadow: none;
+    color: #CBD5E1;
 }
 
 .lyra-pill-ok {
-    background-color: rgba(34, 197, 94, 0.12);
-    border-color: rgba(34, 197, 94, 0.32);
-    color: #4ade80;
+    background-color: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.34);
+    color: #86EFAC;
 }
 
 .lyra-pill-warn {
-    background-color: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.34);
-    color: #fbbf24;
+    background-color: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.38);
+    color: #FCD34D;
 }
 
 .lyra-pill-err {
-    background-color: rgba(239, 68, 68, 0.13);
-    border-color: rgba(239, 68, 68, 0.36);
-    color: #f87171;
+    background-color: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.40);
+    color: #FCA5A5;
 }
 
 .lyra-pill-game {
-    background-color: rgba(56, 189, 248, 0.12);
-    border-color: rgba(56, 189, 248, 0.34);
-    color: #38bdf8;
+    background-color: rgba(59, 130, 246, 0.16);
+    border-color: rgba(96, 165, 250, 0.38);
+    color: #93C5FD;
 }
 
 .lyra-pedestal {
-    background-color: #0f1117;
-    background-image: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.045), transparent 64%);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 12px;
-    padding: 16px;
-    box-shadow: none;
+    background-image:
+        radial-gradient(circle at 50% 42%, rgba(59, 130, 246, 0.20), rgba(15, 20, 32, 0.0) 58%),
+        radial-gradient(ellipse at 50% 92%, rgba(96, 165, 250, 0.18), transparent 48%),
+        linear-gradient(180deg, #0E121B 0%, #0A0D14 100%);
+    background-color: #0C0F17;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 13px;
+    padding: 12px 10px 10px 10px;
 }
 
-.lyra-banner {
-    background-color: #151923;
+.lyra-toast {
     background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-left: 3px solid #3b82f6;
+    background-color: rgba(17, 22, 34, 0.96);
+    border: 1px solid rgba(96, 165, 250, 0.32);
     border-radius: 12px;
-    padding: 10px 14px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    padding: 9px 14px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58);
 }
 
-.lyra-report {
+.lyra-toast-err {
+    border-color: rgba(248, 113, 113, 0.50);
+}
+
+.lyra-meter trough {
+    min-height: 4px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: none;
+}
+
+.lyra-meter progress {
+    min-height: 4px;
+    border-radius: 999px;
+    background-image: linear-gradient(90deg, #3B82F6 0%, #60A5FA 100%);
+    border: none;
+}
+
+.lyra-meter-ok progress {
+    background-image: linear-gradient(90deg, #16A34A 0%, #4ADE80 100%);
+}
+
+.lyra-meter-warn progress {
+    background-image: linear-gradient(90deg, #D97706 0%, #FBBF24 100%);
+}
+
+.lyra-meter-err progress {
+    background-image: linear-gradient(90deg, #DC2626 0%, #F87171 100%);
+}
+
+.lyra-report,
+textview.lyra-report text {
     font-family: monospace;
-    font-size: 12px;
-    background-color: #0b0d12;
-    color: #d4dae6;
+    font-size: 11.5px;
+    background-color: #0B0E14;
+    color: #CBD5E1;
+}
+
+textview.lyra-report {
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    padding: 12px;
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    padding: 10px;
 }
 
-.lyra-report text {
-    background-color: transparent;
-    color: #d4dae6;
-}
-
-.lyra-report text selection {
-    background-color: rgba(59, 130, 246, 0.35);
-    color: #f4f6fa;
-}
-
-.lyra-entry {
-    background-color: #0d0f14;
+entry.lyra-entry {
     background-image: none;
+    background-color: #0B0E14;
     border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 10px;
-    color: #f4f6fa;
-    caret-color: #3b82f6;
-    padding: 7px 12px;
+    border-radius: 9px;
+    color: #F1F5F9;
+    padding: 4px 10px;
+    min-height: 32px;
+    caret-color: #60A5FA;
     box-shadow: none;
-    transition: border-color 130ms ease, box-shadow 140ms ease, background-color 130ms ease;
 }
 
-.lyra-entry:hover {
-    border-color: rgba(255, 255, 255, 0.18);
+entry.lyra-entry:focus-within {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
 }
 
-.lyra-entry:focus,
-.lyra-entry:focus-within {
-    background-color: #10131a;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
-}
-
-.lyra-entry placeholder {
-    color: #626b7f;
-}
-
-.lyra-entry selection {
+entry.lyra-entry text selection {
     background-color: rgba(59, 130, 246, 0.35);
-    color: #f4f6fa;
 }
 
-/* Status dots */
-.lyra-status-dot-online {
-    color: #22c55e;
-    font-size: 12px;
-}
-
-.lyra-status-dot-game {
-    color: #38bdf8;
-    font-size: 12px;
-}
-
-.lyra-status-dot-studio {
-    color: #f59e0b;
-    font-size: 12px;
-}
-
-.lyra-status-dot-public {
-    color: #94a3b8;
-    font-size: 12px;
-}
-
-.lyra-status-dot-offline {
-    color: #4b5563;
-    font-size: 12px;
-}
-
-/* Focus rings */
-.lyra-nav-btn:focus-visible,
-.lyra-play-btn:focus-visible,
-.lyra-autotune-btn:focus-visible,
-.lyra-stop-btn:focus-visible,
-.lyra-ghost-btn:focus-visible,
-.lyra-danger-btn:focus-visible,
-switch:focus-visible,
-dropdown > button:focus-visible {
-    outline: 2px solid #3b82f6;
-    outline-offset: 2px;
-}
-
-/* GTK4 Switch */
 switch {
-    background-color: #232834;
     background-image: none;
+    background-color: #1E2433;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 999px;
-    color: transparent;
-    min-width: 42px;
+    min-width: 44px;
     min-height: 24px;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-    transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-switch:hover {
-    border-color: rgba(255, 255, 255, 0.18);
 }
 
 switch:checked {
-    background-color: #3b82f6;
     background-image: none;
-    border-color: #3b82f6;
-    box-shadow: none;
+    background-color: #3B82F6;
+    border-color: #60A5FA;
 }
 
 switch slider {
-    background-color: #cfd5e2;
     background-image: none;
+    background-color: #E2E8F0;
     border-radius: 999px;
     min-width: 18px;
     min-height: 18px;
     margin: 2px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.40);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
-switch:checked slider {
-    background-color: #ffffff;
-    background-image: none;
-}
-
-/* GTK4 DropDown & Popup */
 dropdown > button {
-    background-color: #161922;
     background-image: none;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 10px;
-    color: #e6eaf2;
-    padding: 7px 12px;
-    font-weight: 600;
+    background-color: #151A24;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    color: #E2E8F0;
+    padding: 5px 10px;
+    min-height: 32px;
     box-shadow: none;
-    transition: background-color 130ms ease, border-color 130ms ease;
 }
 
 dropdown > button:hover {
-    background-color: #1c202b;
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-dropdown > button:checked,
-dropdown > button:active {
-    background-color: #1f2430;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.20);
+    background-color: #1D2433;
+    border-color: rgba(96, 165, 250, 0.40);
 }
 
 popover > contents {
-    background-color: #141720;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 12px;
-    padding: 5px;
-    color: #e6eaf2;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.60);
-}
-
-popover listview {
-    background-color: transparent;
-}
-
-popover listview row {
-    border-radius: 8px;
-    padding: 6px 10px;
-    color: #b6becf;
-}
-
-popover listview row:hover {
-    background-color: rgba(255, 255, 255, 0.06);
-    color: #f4f6fa;
+    background-color: #131822;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    color: #E2E8F0;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
 }
 
 popover listview row:selected {
-    background-color: rgba(59, 130, 246, 0.18);
-    background-image: none;
-    color: #f4f6fa;
-}
-
-/* GTK4 Scrollbars */
-scrollbar {
-    background-color: transparent;
-    border: none;
-}
-
-scrollbar trough {
-    background-color: transparent;
+    background-color: rgba(59, 130, 246, 0.25);
+    color: #FFFFFF;
 }
 
 scrollbar slider {
     background-color: rgba(255, 255, 255, 0.14);
-    border: 1px solid transparent;
     border-radius: 999px;
     min-width: 6px;
     min-height: 6px;
-    margin: 3px;
-    transition: background-color 140ms ease;
 }
 
 scrollbar slider:hover {
-    background-color: rgba(255, 255, 255, 0.28);
+    background-color: rgba(255, 255, 255, 0.26);
 }
 
-scrollbar slider:active {
-    background-color: rgba(255, 255, 255, 0.42);
+button:focus-visible {
+    outline: 2px solid rgba(96, 165, 250, 0.65);
+    outline-offset: 2px;
 }
+
+.lyra-status-dot-online { color: #22C55E; font-size: 11px; }
+.lyra-status-dot-game { color: #38BDF8; font-size: 11px; }
+.lyra-status-dot-studio { color: #F59E0B; font-size: 11px; }
+.lyra-status-dot-public { color: #94A3B8; font-size: 11px; }
+.lyra-status-dot-offline { color: #475569; font-size: 11px; }
